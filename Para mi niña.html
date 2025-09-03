@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Para mi princesa</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: black;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe Script', cursive;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    h1 {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font-size: 2.5em;
+      text-align: center;
+      text-shadow: 0 0 25px #ff4da6, 0 0 40px #ff66cc, 0 0 60px #ff99cc;
+      animation: float 8s infinite ease-in-out;
+      opacity: 0;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    @keyframes float {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+      25% { transform: translate(-50%, -60%) scale(1.2); opacity: 1; }
+      50% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      75% { transform: translate(-50%, -40%) scale(1.1); opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="espacio"></canvas>
+  <h1 id="mensaje"></h1>
+
+  <script>
+    const mensajes = [
+     "Mi niña 💕", "Mi princesa ❤️", "Mi pan de yuca 💖", "Mi avena polaca 😍",
+      "El chifle de mi encebollado 🥰", "Mi cuchurrumín 😘", "Mi razón de sonreír 💕",
+      "Mi estrellita ✨", "Mi tesoro 💖", "Mi cielo 🌌", "Mi vida 😍", "Mi amor ❤️",
+      "Mi ternura 🥰", "Mi bomboncito 😘", "Mi todo 💕", "Mi universo ✨", "Mi ilusión 💖",
+      "Mi corazón ❤️", "Mi chiquita 😍", "La dueña de mi sonrisa 🥰", "Mi sol 🌞", "Mi luna 🌙"
+    ];
+
+    const h1 = document.getElementById("mensaje");
+    let index = 0;
+
+    function mostrarMensaje() {
+      h1.textContent = mensajes[index];
+      h1.style.animation = "none";
+      void h1.offsetWidth; // reinicia animación
+      h1.style.animation = "float 8s ease-in-out";
+      index = (index + 1) % mensajes.length;
+    }
+
+    setInterval(mostrarMensaje, 4000);
+    mostrarMensaje();
+
+    // --- FONDO DE ESTRELLAS TIPO ESPACIO DESDE EL CENTRO ---
+    const canvas = document.getElementById("espacio");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let estrellas = [];
+    const numEstrellas = 400;
+
+    for (let i = 0; i < numEstrellas; i++) {
+      estrellas.push({
+        x: Math.random() * canvas.width - canvas.width / 2,
+        y: Math.random() * canvas.height - canvas.height / 2,
+        z: Math.random() * canvas.width
+      });
+    }
+
+    function animarEspacio() {
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let estrella of estrellas) {
+        estrella.z -= 4;
+        if (estrella.z <= 0) estrella.z = canvas.width;
+
+        let k = 128.0 / estrella.z;
+        let x = estrella.x * k + canvas.width / 2;
+        let y = estrella.y * k + canvas.height / 2;
+
+        if (x < 0 || x >= canvas.width || y < 0 || y >= canvas.height) continue;
+
+        let size = (1 - estrella.z / canvas.width) * 3;
+        let alpha = 1 - estrella.z / canvas.width;
+
+        ctx.fillStyle = `rgba(255, 180, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      requestAnimationFrame(animarEspacio);
+    }
+
+    animarEspacio();
+    document.body.addEventListener("click", e => {
+      const heart = document.createElement("div");
+      heart.classList.add("heart");
+      heart.style.left = e.clientX + "px";
+      heart.style.top = e.clientY + "px";
+      heart.textContent = "💖";
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 2000);
+    });
+
+  </script>
+</body>
+</html>
